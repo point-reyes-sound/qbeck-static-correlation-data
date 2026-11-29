@@ -8,7 +8,7 @@
 **Zenodo DOI:** [`10.5281/zenodo.24149207`](https://doi.org/10.5281/zenodo.24149207)  
 **GitHub Repository:** [`https://github.com/point-reyes-sound/qbeck-static-correlation-data`](https://github.com/point-reyes-sound/qbeck-static-correlation-data) (`v1.0.0`)  
 **IP & Trade-Secret Notice:** The Q-BESC and Q-BECK solver kernels constitute proprietary trade secrets and patent-pending intellectual property of Point Reyes Sound, Inc. protected under Indian Convention Patent Application No. IN 202634135090 and U.S. Provisional Patent Application No. US 64/033,274.  
-**Invariant Production Solver Parameters:** Markovian relaxation weight $w = \Delta t / \tau = 0.5$, susceptibility window width $\Delta_0 = 0.45\text{ }E_{\mathrm{h}}$, orthogonalized commutator stationarity threshold $\Vert [\mathbf{S}^{-1/2}\,{}^{1}\mathbf{F}_{\mathrm{eff}}\,\mathbf{S}^{-1/2}, \mathbf{S}^{1/2}\,{}^{1}\mathbf{P}\,\mathbf{S}^{1/2}] \Vert_F \le 10^{-9}\text{ }E_{\mathrm{h}}$ (strictly below $10^{-7}$), and `brentq` chemical-potential root-finding tolerance $10^{-12}\text{ }E_{\mathrm{h}}$.
+**Verification Scope:** This deposit provides macroscopic benchmark observables (total energies, virial ratios, natural occupation spectra, von Neumann entropies, and Borland–Dennis polytope distances), standalone figure-reproduction/verification scripts, and the OpenAPI schema for live single-point verification. Raw atomic-orbital 1-RDM matrices and internal solver parameters/kernels are withheld to protect trade-secret IP.
 
 ---
 
@@ -24,7 +24,6 @@ qbeck-static-correlation-data/
 ├── requirements.txt                       # Python dependencies (numpy, scipy, pyscf, httpx)
 ├── verify_reproducibility.py              # Unified standalone offline (PySCF) & live API (httpx) verifier
 └── data/
-    ├── converged_ao_1rdms.npz             # Converged AO 1-RDMs, S, T, H_core, and energies (H3, H4, BeH2, H2O, N2, C6H4)
     ├── h3_collinear_data.npz              # Collinear H3 stretch & Borland-Dennis audit (cc-pVDZ)
     ├── h3_mep_data.npz                    # H3 Jahn-Teller pseudorotation minimum-energy path (cc-pVDZ)
     ├── h3_mep_gpc_distances.{npz,json}    # H3 pure Borland-Dennis & ensemble Pauli polytope distances
@@ -49,12 +48,7 @@ qbeck-static-correlation-data/
 
 `verify_reproducibility.py --mode offline` runs completely offline using open-source `numpy`, `scipy`, and `pyscf` with zero proprietary solver dependencies. It validates:
 1. **Cryptographic Integrity:** Verifies SHA-256 digests in `MANIFEST.sha256` and schema structure in `openapi.json`.
-2. **AO 1-RDM Observable Recomputation (`< 10^{-9} E_h`):** Reconstructs exact 1-electron and 2-electron AO integrals via PySCF from `data/converged_ao_1rdms.npz` and recomputes:
-   - Total electronic + nuclear energy $E_{\mathrm{tot}}$ ($|\Delta E| < 10^{-9}\text{ }E_{\mathrm{h}}$),
-   - Quantum virial ratio $-\langle V\rangle / (2\langle T\rangle)$,
-   - Configurational entropy $S_{\mathrm{config}} = -\sum_i [n_i \log_2 n_i + (1-n_i)\log_2(1-n_i)]$,
-   - Generalized Pauli polytope distances ($\|\mathbf{n} - \mathbf{p}\|_2$, $\|\mathbf{n} - \mathbf{e}\|_2$) and Borland–Dennis slack $D_{\mathrm{BD}} = \max(0, n_5 + n_6 - n_4) \ge 0$ for $\mathrm{H}_3$.
-3. **Full 8-Suite Manuscript Dataset Audit:** Verifies all trajectory curves, isomer splittings, `MR-MGN-BE17` MUEs, and $\mathcal{O}(N_{\mathrm{AO}}^3)$ scaling metrics across $N_{\mathrm{AO}} \in [15, 300]$.
+2. **Macroscopic Observable & Polytope Audit (`< 10^{-9}`):** Recomputes generalized Pauli polytope distances ($\|\mathbf{n} - \mathbf{p}\|_2$, $\|\mathbf{n} - \mathbf{e}\|_2$) and Borland–Dennis slack $D_{\mathrm{BD}} = \max(0, n_5 + n_6 - n_4) \ge 0$ for $\mathrm{H}_3$ from natural occupation spectra, and audits all 8 manuscript benchmark suites (trajectory curves, virial defects, isomer splittings, `MR-MGN-BE17` MUEs, and $\mathcal{O}(N_{\mathrm{AO}}^3)$ scaling metrics across $N_{\mathrm{AO}} \in [15, 300]$).
 
 ```bash
 python verify_reproducibility.py --mode offline

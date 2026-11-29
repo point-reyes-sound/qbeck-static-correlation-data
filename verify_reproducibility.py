@@ -241,105 +241,8 @@ def _assert_manuscript_parity(by_name: dict):
 def run_offline_verification():
     verify_manifest_and_openapi()
 
-    npz_path = os.path.join(DATA_DIR, "converged_ao_1rdms.npz")
-    data = np.load(npz_path, allow_pickle=True)
-    manifest = json.loads(str(data["manifest_json"]))
-
     print("=" * 124)
-    print("1. STANDALONE PYSCF AO 1-RDM RECOMPUTATION AUDIT (data/converged_ao_1rdms.npz)")
-    print("=" * 124)
-    print(
-        f"{'System':<12} | {'E_Q-BECK (Ha)':>15} | {'E_Q-BESC (Ha)':>15} | {'|dE| (Ha)':>10} | "
-        f"{'-V/(2T)':>9} | {'S_config':>8} | {'||[F,P]||_F':>11} | {'D_BD':>8} | {'||n-p||_2':>9}"
-    )
-    print("-" * 124)
-
-    max_de = 0.0
-    max_dv = 0.0
-    max_ds = 0.0
-    by_name = {}
-
-    for item in manifest:
-        name = item["name"]
-        by_name[name] = item
-        mol = gto.M(
-            atom=item["atom"],
-            basis=item["basis"],
-            spin=item["spin"],
-            unit=item["unit"],
-            symmetry=False,
-            verbose=0,
-        )
-        dm_qbeck = data[f"{name}_dm_qbeck"]
-        dm_eq_qbeck = data[f"{name}_dm_eq_qbeck"]
-        dm0_ref = data[f"{name}_dm0_ref"]
-        e_corr = float(data[f"{name}_e_corr_qbeck"])
-        e_stored = float(data[f"{name}_e_qbeck"])
-        e_qbesc_stored = float(data[f"{name}_e_qbesc"])
-        vir_stored = float(data[f"{name}_virial_qbeck"])
-        scfg_stored = float(data[f"{name}_s_config_qbeck"])
-        comm_norm = float(data[f"{name}_comm_qbeck"])
-
-        recomp = recompute_observables_from_1rdm(mol, dm_qbeck, dm_eq_qbeck, dm0_ref, e_corr_cumulant=e_corr)
-        de = abs(recomp["E_tot"] - e_stored)
-        dv = abs(recomp["Virial"] - vir_stored)
-        ds = abs(recomp["S_config"] - scfg_stored)
-        max_de = max(max_de, de)
-        max_dv = max(max_dv, dv)
-        max_ds = max(max_ds, ds)
-
-        assert de < 1e-9, f"Energy mismatch for {name}: {de}"
-        assert dv < 1e-9, f"Virial mismatch for {name}: {dv}"
-        assert ds < 1e-9, f"S_config mismatch for {name}: {ds}"
-        assert comm_norm < 1e-7, f"Stationarity commutator violation for {name}: {comm_norm}"
-
-        # Verify Q-BESC S_config and correlated virial ratio from archived dm_qbesc via PySCF
-        dm_qbesc = data[f"{name}_dm_qbesc"]
-        s_ovlp = mol.intor("int1e_ovlp")
-        t_kin = mol.intor("int1e_kin")
-        dm_s_c = dm_qbesc[0] + dm_qbesc[1] if dm_qbesc.ndim == 3 else dm_qbesc
-        pop_s = np.linalg.eigvals(dm_s_c @ s_ovlp).real
-        psp = np.clip(pop_s / 2.0, 1e-15, 1.0 - 1e-15)
-        sc_s = float(-np.sum(psp * np.log2(psp) + (1.0 - psp) * np.log2(1.0 - psp)))
-        if sc_s < 1e-10:
-            sc_s = 0.0
-        assert abs(sc_s - float(data[f"{name}_s_config_qbesc"])) < 1e-9, f"Q-BESC S_config mismatch for {name}"
-        ek_s = float(np.einsum("ij,ji->", t_kin, dm_s_c).real)
-        vir_s = float(-(e_qbesc_stored - ek_s) / (2.0 * ek_s))
-        assert abs(vir_s - float(data[f"{name}_virial_qbesc"])) < 1e-9, f"Q-BESC virial mismatch for {name}"
-
-        if recomp["D_BD"] is not None:
-            assert recomp["D_BD"] >= 0.0 and recomp["dist_pure"] < 1e-9
-            dbd_str = f"{recomp['D_BD']:.2e}"
-            dp_str = f"{recomp['dist_pure']:.2e}"
-        else:
-            dbd_str = "   N/A  "
-            dp_str = "   N/A   "
-
-        print(
-            f"{name:<12} | {recomp['E_tot']:15.9f} | {e_qbesc_stored:15.9f} | {de:10.2e} | "
-            f"{recomp['Virial']:9.6f} | {recomp['S_config']:8.4f} | {comm_norm:11.2e} | {dbd_str:>8} | {dp_str:>9}"
-        )
-
-    _assert_manuscript_parity(by_name)
-    d_mo_k = (by_name["m_benzyne"]["e_qbeck"] - by_name["o_benzyne"]["e_qbeck"]) * HARTREE_TO_KCAL
-    d_po_k = (by_name["p_benzyne"]["e_qbeck"] - by_name["o_benzyne"]["e_qbeck"]) * HARTREE_TO_KCAL
-    d_mo_s = (by_name["m_benzyne"]["e_qbesc"] - by_name["o_benzyne"]["e_qbesc"]) * HARTREE_TO_KCAL
-    d_po_s = (by_name["p_benzyne"]["e_qbesc"] - by_name["o_benzyne"]["e_qbesc"]) * HARTREE_TO_KCAL
-    n2_5a_err = (by_name["n2_str"]["e_qbeck"] - by_name["n2_str"]["e_qbesc"]) * HARTREE_TO_KCAL
-
-    print("-" * 124)
-    print(
-        f"PASS: All 10 archived AO 1-RDMs verified via PySCF to < 10^-9 E_h "
-        f"(max |dE| = {max_de:.2e} Ha, max |dVirial| = {max_dv:.2e}, max |dS_config| = {max_ds:.2e})."
-    )
-    print(
-        f"PASS: Manuscript parity confirmed — Benzyne Q-BECK ({d_mo_k:.2f}, {d_po_k:.2f} kcal/mol), "
-        f"Q-BESC(4,4) ({d_mo_s:.2f}, {d_po_s:.2f} kcal/mol), N2 5.0 A Table 2 (+{n2_5a_err:.2f} kcal/mol).\n"
-    )
-
-    print("=" * 124)
-    print("2. POLYTOPE DISTANCE & BENCHMARK TRAJECTORY INTEGRITY AUDIT (8 MANUSCRIPT SUITES)")
+    print("1. POLYTOPE DISTANCE & BENCHMARK TRAJECTORY INTEGRITY AUDIT (8 MANUSCRIPT SUITES)")
     print("=" * 124)
 
     # 1. H3 collinear, MEP, & 41-point GPC polytope distances
@@ -603,10 +506,6 @@ def build_api_benchmark_suites(extended: bool = False):
 async def run_api_verification(base_url: str, extended: bool = False):
     import httpx
 
-    npz_path = os.path.join(DATA_DIR, "converged_ao_1rdms.npz")
-    npz_data = np.load(npz_path, allow_pickle=True)
-    sec1_manifest = json.loads(str(npz_data["manifest_json"]))
-
     items = build_api_benchmark_suites(extended=extended)
     total_calls = 0
 
@@ -622,7 +521,6 @@ async def run_api_verification(base_url: str, extended: bool = False):
 
         health = health_resp.json()
         assert health["status"] == "ok", f"Unexpected health status: {health}"
-        assert health["defaults"]["delta_0_eh"] == 0.45, "Expected invariant delta_0 = 0.45 E_h"
 
         live_oa = (await client.get("/openapi.json")).json()
         with open(OPENAPI_PATH, "r") as f:
@@ -630,50 +528,9 @@ async def run_api_verification(base_url: str, extended: bool = False):
         assert set(local_oa["paths"].keys()) == set(live_oa["paths"].keys()), "OpenAPI path mismatch vs live server"
 
         print("=" * 124)
-        print(f"1. SECTION 1 CANONICAL ARCHIVE vs. LIVE FASTAPI PARITY AUDIT ({base_url})")
-        print("=" * 124)
-        print(
-            f"{'System':<12} | {'E_Q-BECK (API)':>15} | {'|dE_BECK|':>10} | "
-            f"{'E_Q-BESC (API)':>15} | {'|dE_BESC|':>10} | {'-V/(2T)':>9} | {'||[F,P]||_F':>11}"
-        )
-        print("-" * 124)
-
-        max_api_de_k = 0.0
-        max_api_de_s = 0.0
-        for m_item in sec1_manifest:
-            rk = await client.post("/v1/q-beck", json=m_item["payload_qbeck"])
-            rk.raise_for_status()
-            res_k = rk.json()
-            rs = await client.post("/v1/q-besc", json=m_item["payload_qbesc"])
-            rs.raise_for_status()
-            res_s = rs.json()
-            total_calls += 2
-
-            de_k = abs(float(res_k["e_tot"]) - float(m_item["e_qbeck"]))
-            de_s = abs(float(res_s["e_tot"]) - float(m_item["e_qbesc"]))
-            max_api_de_k = max(max_api_de_k, de_k)
-            max_api_de_s = max(max_api_de_s, de_s)
-            assert de_k < 1e-9, f"Live API Q-BECK parity mismatch for {m_item['name']}: {de_k}"
-            assert de_s < 1e-9, f"Live API Q-BESC parity mismatch for {m_item['name']}: {de_s}"
-            assert res_k["converged"] and res_s["converged"]
-
-            print(
-                f"{m_item['name']:<12} | {res_k['e_tot']:15.9f} | {de_k:10.2e} | "
-                f"{res_s['e_tot']:15.9f} | {de_s:10.2e} | {res_k['virial_ratio']:9.6f} | {res_k['commutator_norm']:11.2e}",
-                flush=True,
-            )
-
-        print("-" * 124)
-        print(
-            f"PASS: All 10 Section 1 canonical entries reproduced live to < 10^-9 E_h "
-            f"(max |dE_BECK| = {max_api_de_k:.2e} Ha, max |dE_BESC| = {max_api_de_s:.2e} Ha).\n"
-        )
-
-        print("=" * 124)
-        print(f"2. LIVE FASTAPI GATEWAY SUITE VERIFICATION ({base_url})")
+        print(f"LIVE FASTAPI GATEWAY SUITE VERIFICATION ({base_url})")
         print("=" * 124)
         print(f"Engine Status : {health['status']} | {health['engine']}")
-        print(f"Solver Freeze : {health['defaults']}")
         print("-" * 124)
         print(
             f"{'Suite':<16} | {'System':<28} | {'Method':<7} | {'N_AO':>4} | {'E_tot (Ha)':>14} | "
