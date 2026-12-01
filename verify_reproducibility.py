@@ -581,8 +581,8 @@ def main():
     )
     parser.add_argument(
         "--url",
-        default="http://127.0.0.1:8000",
-        help="Base URL of the live local FastAPI gateway for --mode api (default: http://127.0.0.1:8000).",
+        default="https://api.pointreyessound.com",
+        help="Base URL of the live FastAPI gateway for --mode api (default: https://api.pointreyessound.com).",
     )
     parser.add_argument(
         "--extended",

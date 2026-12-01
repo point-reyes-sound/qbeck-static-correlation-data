@@ -2,9 +2,16 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Point Reyes Sound Q-BESC / Q-BECK Quantum Boltzmann Gateway",
-    "description": "Proprietary API gateway for zero-temperature static correlation via the Quantum Boltzmann Equation for Static Correlation (Q-BESC) and the O(N^3) Quantum Boltzmann Equation Cumulant-Kernel (Q-BECK).",
-    "version": "1.1.0"
+    "description": "Public research verification gateway for zero-temperature static correlation via the Quantum Boltzmann Equation for Static Correlation (Q-BESC) and the near-cubic Quantum Boltzmann Equation Cumulant-Kernel (Q-BECK). Returns non-invertible macroscopic observables only. Protected under Indian Convention Patent Application No. IN 202634135090 and U.S. Provisional Patent Application No. US 64/033,274 (Point Reyes Sound, Inc.). For larger basis sets (N_AO > 104), batch throughput, Q-KEDA, or Q-BET enterprise licensing, contact romit@pointreyessound.com.",
+    "termsOfService": "https://pointreyessound.com",
+    "version": "1.2.0"
   },
+  "servers": [
+    {
+      "url": "https://api.pointreyessound.com",
+      "description": "Point Reyes Sound Public Research Gateway"
+    }
+  ],
   "paths": {
     "/v1/health": {
       "get": {
@@ -283,17 +290,6 @@
             "type": "array",
             "title": "Natural Occupations"
           },
-          "omega_orbital": {
-            "items": {
-              "type": "number"
-            },
-            "type": "array",
-            "title": "Omega Orbital"
-          },
-          "omega_act": {
-            "type": "number",
-            "title": "Omega Act"
-          },
           "virial_ratio": {
             "type": "number",
             "title": "Virial Ratio"
@@ -351,8 +347,6 @@
           "e_ref",
           "e_corr_cumulant",
           "natural_occupations",
-          "omega_orbital",
-          "omega_act",
           "virial_ratio",
           "virial_defect",
           "s_config",
