@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this archival dataset or verification suite, please cite the accompanying manuscript and Zenodo record."
+title: "qbeck-static-correlation-data: Benchmark Observables and Two-Tier Verification Suite for Quantum Boltzmann Equation Static Correlation with Cumulant Kernel Closure"
+version: "1.0.1"
+date-released: "2026-11-12"
+doi: "10.5281/zenodo.24149207"
+url: "https://www.pointreyessound.com/research/qbeck"
+repository-code: "https://github.com/point-reyes-sound/qbeck-static-correlation-data"
+license: "CC-BY-4.0"
+authors:
+  - family-names: "Chakraborty"
+    given-names: "Romit"
+    orcid: "https://orcid.org/0000-0002-4638-6346"
+    affiliation: "Point Reyes Sound, Inc."
+keywords:
+  - "Quantum Boltzmann Equation"
+  - "Static Correlation"
+  - "Cumulant Kernel Closure"
+  - "Reduced Density Matrix"
+  - "Semiconductor Gate Oxide"
+  - "Electronic Structure"
+preferred-citation:
+  type: article
+  title: "Quantum Boltzmann Equation for Static Correlation with Cumulant Kernel Closure"
+  authors:
+    - family-names: "Chakraborty"
+      given-names: "Romit"
+      orcid: "https://orcid.org/0000-0002-4638-6346"
+      affiliation: "Point Reyes Sound, Inc."
+  journal: "arXiv preprint arXiv:2611.17245"
+  year: 2026
+  doi: "10.48550/arXiv.2611.17245"
+  url: "https://arxiv.org/abs/2611.17245"
