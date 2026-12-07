@@ -1,11 +1,18 @@
 # Reproducible Data & Verification Suite: Q-BESC & Q-BECK
 
+[![arXiv:2611.17245](https://img.shields.io/badge/Preprint-arXiv%3A2611.17245-B31B1B.svg?style=flat-square)](https://arxiv.org/abs/2611.17245)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24149207.svg)](https://doi.org/10.5281/zenodo.24149207)
+[![Gate-Oxide TCAD Demo](https://img.shields.io/badge/Live%20Workstation-pointreyessound.com%2Fdemo-2563eb.svg?style=flat-square)](https://www.pointreyessound.com/demo)
+[![Phase-Space Cinema](https://img.shields.io/badge/Film%20%26%20Cinema-pointreyessound.com%2Fpreview-0d9488.svg?style=flat-square)](https://www.pointreyessound.com/preview)
 
 ![Q-BECK & Q-BESC Physics & Dataset Ontology](dataset_ontology.png)
 
-**Title:** *Quantum Boltzmann Equation for Static Correlation with Cumulant Kernel Closure*  
-**Author:** Romit Chakraborty (Point Reyes Sound, Inc.)  
+**Title:** *Quantum Boltzmann Equation for Static Correlation with Cumulant Kernel Closure* (`arXiv:2611.17245`, *Under review, J. Chem. Theory Comput.*)  
+**Author:** Romit Chakraborty ([Point Reyes Sound, Inc.](https://www.pointreyessound.com))  
+**Companion Publications:**
+- **Foundational Solver (`QBE-SCF`):** [*Quantum Boltzmann Equation Self-Consistent-Field for the Entropic Regularization of Mean-Field Singularities*](https://arxiv.org/abs/2608.14979) — ***Accepted, The Journal of Chemical Physics (2026, Special Collection on Emerging Investigators)*** ([GitHub Data](https://github.com/point-reyes-sound/p1_qbescf))
+- **Periodic Crystalline Solids (`k-Q-BECK`):** [*Quantum Boltzmann Equation for Static Correlation in Crystalline Solids*](https://arxiv.org/abs/2612.03652) (`arXiv:2612.03652`, [GitHub Data](https://github.com/point-reyes-sound/kqbe-solid-state-data))
+- **Interactive Workstation & Narrated Film:** [`pointreyessound.com/demo`](https://www.pointreyessound.com/demo) • [`pointreyessound.com/preview`](https://www.pointreyessound.com/preview)  
 **Corporate Copyright:** Copyright © 2026 Point Reyes Sound, Inc.  
 **Zenodo DOI:** [`10.5281/zenodo.24149207`](https://doi.org/10.5281/zenodo.24149207)  
 **GitHub Repository:** [`https://github.com/point-reyes-sound/qbeck-static-correlation-data`](https://github.com/point-reyes-sound/qbeck-static-correlation-data) (`v1.0.0`)  
